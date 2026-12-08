@@ -24,6 +24,7 @@ const ROLE_ORDER: Record<Role, number> = {
   SALES_PRODUCER: 2,
   VA: 3,
   INTERN: 4,
+  VA_NEW: 5,
 };
 
 /** The full org roster, ordered by role then name. */

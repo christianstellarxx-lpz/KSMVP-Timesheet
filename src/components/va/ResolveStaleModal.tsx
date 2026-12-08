@@ -12,10 +12,12 @@ export function ResolveStaleModal({
   open,
   onClose,
   entry,
+  aiDraft,
 }: {
   open: boolean;
   onClose: () => void;
   entry: EntryDTO;
+  aiDraft: boolean;
 }) {
   const [state, formAction] = useActionState(resolveStaleAction, emptyFormState);
 
@@ -43,7 +45,11 @@ export function ResolveStaleModal({
           </p>
         )}
 
-        <EndOfDayField entryId={entry.id} error={state.fieldErrors?.endOfDayTasks} />
+        <EndOfDayField
+          entryId={entry.id}
+          aiDraft={aiDraft}
+          error={state.fieldErrors?.endOfDayTasks}
+        />
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={onClose} className="btn-ghost">

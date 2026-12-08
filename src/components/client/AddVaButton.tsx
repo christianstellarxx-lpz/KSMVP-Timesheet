@@ -86,6 +86,7 @@ function AddMemberFields({ onSuccess }: { onSuccess: () => void }) {
           >
             <option value="VA">Virtual Assistant</option>
             <option value="INTERN">Intern</option>
+            <option value="VA_NEW">New VA</option>
             <option value="VA_ADMIN">Virtual Assistant (with admin dashboard)</option>
             <option value="ADMIN">Admin</option>
           </select>

@@ -12,10 +12,13 @@ export function EndDayModal({
   open,
   onClose,
   entryId,
+  fullTools,
 }: {
   open: boolean;
   onClose: () => void;
   entryId: string;
+  /** False for a New VA: blank report (no AI draft), sent at once (no Sched). */
+  fullTools: boolean;
 }) {
   const [state, formAction] = useActionState(endDayAction, emptyFormState);
 
@@ -29,7 +32,11 @@ export function EndDayModal({
       open={open}
       onClose={onClose}
       title="End of Day"
-      description={`Review your report, then press Sched. It reaches your admins at ${EOD_PUBLISH_LABEL} ET (right away if it’s already later).`}
+      description={
+        fullTools
+          ? `Review your report, then press Sched. It reaches your admins at ${EOD_PUBLISH_LABEL} ET (right away if it’s already later).`
+          : "Write what you worked on today. It reaches your admins right away."
+      }
     >
       <form action={formAction} className="space-y-5" noValidate>
         {state.error && (
@@ -41,14 +48,21 @@ export function EndDayModal({
           </p>
         )}
 
-        <EndOfDayField entryId={entryId} error={state.fieldErrors?.endOfDayTasks} />
+        <EndOfDayField
+          entryId={entryId}
+          aiDraft={fullTools}
+          error={state.fieldErrors?.endOfDayTasks}
+        />
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={onClose} className="btn-ghost">
             Cancel
           </button>
-          <SubmitButton className="btn-action px-6" pendingLabel="Scheduling…">
-            Sched
+          <SubmitButton
+            className="btn-action px-6"
+            pendingLabel={fullTools ? "Scheduling…" : "Sending…"}
+          >
+            {fullTools ? "Sched" : "Send report"}
           </SubmitButton>
         </div>
       </form>

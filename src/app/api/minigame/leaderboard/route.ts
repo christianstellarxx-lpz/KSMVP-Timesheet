@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSession, canViewVa } from "@/lib/session";
+import { getSession, hasFullVaTools } from "@/lib/session";
 import { GAMES_ENABLED } from "@/lib/features";
 import { etCurrentMonthKey, isMonthKey } from "@/lib/leaderboards/months";
 import { getTrapBoard, toRail } from "@/lib/trapshift/game";
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   }
-  if (!canViewVa(session.role)) {
+  if (!hasFullVaTools(session.role)) {
     return NextResponse.json({ error: "This game is for the VA dashboard." }, { status: 403 });
   }
 

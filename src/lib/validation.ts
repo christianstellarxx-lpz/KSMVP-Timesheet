@@ -167,6 +167,6 @@ export const addMemberSchema = z.object({
   name: requiredText("Name", 120),
   email: z.string().trim().min(1, "Email is required.").email("Enter a valid email."),
   title: requiredText("Title", 120),
-  role: z.enum(["ADMIN", "VA_ADMIN", "VA", "INTERN"]),
+  role: z.enum(["ADMIN", "VA_ADMIN", "VA", "INTERN", "VA_NEW"]),
 });
 export type AddMemberInput = z.infer<typeof addMemberSchema>;

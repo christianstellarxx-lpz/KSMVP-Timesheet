@@ -21,7 +21,7 @@ datasource db {
   url      = env("DATABASE_URL_UNPOOLED")
 }
 
-// Role values: "ADMIN" | "VA_ADMIN" | "VA" | "INTERN"   (see src/lib/session.ts)
+// Role values: "ADMIN" | "VA_ADMIN" | "VA" | "INTERN" | "VA_NEW" | "SALES_PRODUCER"   (see src/lib/session.ts)
 // EntryStatus values: "OPEN" | "CLOSED" | "INCOMPLETE"
 
 model User {

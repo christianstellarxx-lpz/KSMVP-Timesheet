@@ -1,4 +1,4 @@
-import { requireVA } from "@/lib/session";
+import { requireVA, hasFullVaTools } from "@/lib/session";
 import { getVaDayState } from "@/lib/timeEntries";
 import { getWeekPlan } from "@/lib/plans";
 import { getUnreadNoticesForUser } from "@/lib/notices";
@@ -14,9 +14,10 @@ export const dynamic = "force-dynamic";
 
 export default async function VaPage() {
   const session = await requireVA();
+  const fullTools = hasFullVaTools(session.role);
   const [state, weekPlan, notices, officePeople] = await Promise.all([
     getVaDayState(session.userId),
-    getWeekPlan(session.userId),
+    fullTools ? getWeekPlan(session.userId) : [],
     getUnreadNoticesForUser(session.userId),
     getOfficePeople(),
   ]);
@@ -32,7 +33,8 @@ export default async function VaPage() {
           state={state}
           weekPlan={weekPlan}
           notices={notices}
-          game={GAMES_ENABLED ? getActiveGamePromo() : null}
+          fullTools={fullTools}
+          game={GAMES_ENABLED && fullTools ? getActiveGamePromo() : null}
           dismissNoticeAction={dismissNoticeAction}
         />
       </div>

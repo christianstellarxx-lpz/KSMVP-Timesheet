@@ -275,13 +275,15 @@ export async function startDayForVa(
 }
 
 /**
- * End of Day: closes today's OPEN entry. The report is always scheduled — held
- * from admins until 5:00 PM ET on the work date, and visible at once if it is
- * already past that. The start-of-day part stays visible to admins throughout.
+ * End of Day: closes today's OPEN entry. When `scheduled` (every role but
+ * VA_NEW) the report is held from admins until 5:00 PM ET on the work date, and
+ * visible at once if it is already past that; otherwise it is visible at once.
+ * The start-of-day part stays visible to admins throughout.
  */
 export async function endDayForVa(
   vaId: string,
   input: EndDayInput,
+  scheduled = true,
 ): Promise<MutationResult> {
   try {
     await withTx(async (tx) => {
@@ -294,10 +296,9 @@ export async function endDayForVa(
         data: {
           endOfDayTasks: input.endOfDayTasks,
           status: "CLOSED",
-          publishAt: scheduledInstant(
-            storageDateToEtDateString(active.workDate),
-            EOD_PUBLISH_TIME,
-          ),
+          publishAt: scheduled
+            ? scheduledInstant(storageDateToEtDateString(active.workDate), EOD_PUBLISH_TIME)
+            : null,
         },
       });
     });

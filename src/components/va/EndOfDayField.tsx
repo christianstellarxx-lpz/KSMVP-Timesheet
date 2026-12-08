@@ -7,12 +7,15 @@ import { draftEndOfDayAction } from "@/app/va/actions";
  * The End of Day Report textarea, prefilled with a draft of that day's Start of
  * Day rewritten in past tense (Gemini, or the Start of Day itself as a
  * fallback). It is only a draft — the VA edits it to what actually happened.
+ * With `aiDraft` off (New VA) it is a plain blank textarea.
  */
 export function EndOfDayField({
   entryId,
+  aiDraft,
   error,
 }: {
   entryId: string;
+  aiDraft: boolean;
   error?: string;
 }) {
   const [text, setText] = useState("");
@@ -39,7 +42,7 @@ export function EndOfDayField({
   }
 
   useEffect(() => {
-    loadDraft(false);
+    if (aiDraft) loadDraft(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entryId]);
 
@@ -49,14 +52,16 @@ export function EndOfDayField({
         <label htmlFor="endOfDayTasks" className="field-label mb-0">
           End of Day Report <span className="text-brand-orange-600">*</span>
         </label>
-        <button
-          type="button"
-          onClick={() => loadDraft(true)}
-          disabled={pending}
-          className="text-xs font-heading font-semibold text-brand-blue-700 underline underline-offset-2 hover:text-brand-blue-800 disabled:opacity-50"
-        >
-          {pending ? "Writing your draft…" : "Regenerate draft"}
-        </button>
+        {aiDraft && (
+          <button
+            type="button"
+            onClick={() => loadDraft(true)}
+            disabled={pending}
+            className="text-xs font-heading font-semibold text-brand-blue-700 underline underline-offset-2 hover:text-brand-blue-800 disabled:opacity-50"
+          >
+            {pending ? "Writing your draft…" : "Regenerate draft"}
+          </button>
+        )}
       </div>
       <textarea
         id="endOfDayTasks"
@@ -79,9 +84,11 @@ export function EndOfDayField({
       {error && <p className="field-error">{error}</p>}
       <p id="endOfDayHint" className="field-hint">
         {note ??
-          (ai
-            ? "Drafted by AI from your Start of Day. Edit it so it matches what you actually did."
-            : "Prefilled from your Start of Day. Edit it so it matches what you actually did.")}
+          (!aiDraft
+            ? "Include what you finished, any notes and blockers."
+            : ai
+              ? "Drafted by AI from your Start of Day. Edit it so it matches what you actually did."
+              : "Prefilled from your Start of Day. Edit it so it matches what you actually did.")}
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 import { TopNav } from "@/components/TopNav";
 import { AppFooter } from "@/components/AppFooter";
-import { requireVA, canViewAdmin } from "@/lib/session";
+import { requireVA, canViewAdmin, hasFullVaTools } from "@/lib/session";
 import { GAMES_ENABLED } from "@/lib/features";
 import type { NavItem } from "@/components/NavLinks";
 
@@ -14,7 +14,7 @@ export default async function VaLayout({
   // Everyone with a VA dashboard gets the Games tab (while GAMES_ENABLED); VA
   // Admins additionally get a tab to switch over to the admin dashboard (VA
   // dashboard first).
-  const gamesTab: NavItem[] = GAMES_ENABLED
+  const gamesTab: NavItem[] = GAMES_ENABLED && hasFullVaTools(session.role)
     ? [{ href: "/va/games", label: "Games" }]
     : [];
   const navItems: NavItem[] = canViewAdmin(session.role)

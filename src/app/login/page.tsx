@@ -19,6 +19,7 @@ const TEAM_ROLE_ORDER: Record<string, number> = {
   VA_ADMIN: 0,
   VA: 1,
   INTERN: 2,
+  VA_NEW: 3,
 };
 
 function avatarFor(name: string): string | null {

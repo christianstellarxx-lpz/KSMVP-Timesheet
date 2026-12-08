@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireVA } from "@/lib/session";
+import { requireVA, hasFullVaTools } from "@/lib/session";
 import {
   startDayForVa,
   endDayForVa,
@@ -45,7 +45,7 @@ export async function startDayAction(
   return { ok: true };
 }
 
-/** End of Day — always scheduled to reach admins at 5:00 PM ET ("Sched"). */
+/** End of Day — scheduled to reach admins at 5:00 PM ET ("Sched"); a New VA's goes out at once. */
 export async function endDayAction(
   _prev: FormState,
   formData: FormData,
@@ -56,7 +56,7 @@ export async function endDayAction(
   });
   if (!parsed.success) return { fieldErrors: fieldErrorsFromZod(parsed.error) };
 
-  const result = await endDayForVa(session.userId, parsed.data);
+  const result = await endDayForVa(session.userId, parsed.data, hasFullVaTools(session.role));
   if (!result.ok) return { error: result.message };
 
   revalidatePath("/va");
@@ -70,6 +70,7 @@ export async function saveWeekPlanAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireVA();
+  if (!hasFullVaTools(session.role)) return { error: "Week planning isn’t available for your account." };
   const days = [...formData.entries()]
     .filter(([key]) => key.startsWith("plan-"))
     .map(([key, value]) => ({ date: key.slice(5), tasks: String(value) }));
@@ -100,6 +101,7 @@ const DRAFTS_PER_DAY = 10;
  */
 export async function draftEndOfDayAction(entryId: string): Promise<EndOfDayDraft> {
   const session = await requireVA();
+  if (!hasFullVaTools(session.role)) return { ok: false, message: "Drafts aren’t available for your account." };
   const sod = await getStartOfDayForDraft(session.userId, String(entryId));
   if (sod == null) return { ok: false, message: "That day could not be found." };
 
@@ -188,6 +190,6 @@ export async function submitGameScoreAction(
   score: number,
 ): Promise<SubmitScoreResult> {
   const session = await requireVA();
-  if (!GAMES_ENABLED) return { ok: false, message: "Games are turned off." };
+  if (!GAMES_ENABLED || !hasFullVaTools(session.role)) return { ok: false, message: "Games are turned off." };
   return submitGameScore(session.userId, score);
 }

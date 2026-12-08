@@ -10,7 +10,7 @@ const prisma = new PrismaClient(
 );
 
 interface Member {
-  role: "ADMIN" | "VA_ADMIN" | "VA" | "INTERN" | "SALES_PRODUCER";
+  role: "ADMIN" | "VA_ADMIN" | "VA" | "INTERN" | "VA_NEW" | "SALES_PRODUCER";
   name: string;
   email: string;
   title: string;
@@ -76,7 +76,7 @@ async function main() {
   console.log(`Default PIN for every account: ${DEFAULT_PIN}`);
   console.log("(Everyone can change their PIN in Account settings.)");
   console.log("─".repeat(60));
-  for (const role of ["ADMIN", "VA_ADMIN", "VA", "INTERN", "SALES_PRODUCER"] as const) {
+  for (const role of ["ADMIN", "VA_ADMIN", "VA", "INTERN", "VA_NEW", "SALES_PRODUCER"] as const) {
     for (const m of byRole(role)) {
       console.log(`  ${role.padEnd(9)} ${m.email.padEnd(30)} ${m.name}`);
     }

@@ -33,7 +33,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 const auth = vi.hoisted(() => ({ userId: "" }));
 vi.mock("@/lib/session", () => ({
   getSession: async () => (auth.userId ? { userId: auth.userId, role: "VA" } : null),
-  canViewVa: (role: string) => ["VA_ADMIN", "VA", "INTERN"].includes(role),
+  hasFullVaTools: (role: string) => ["VA_ADMIN", "VA", "INTERN"].includes(role),
 }));
 import { POST as startRoute } from "@/app/api/minigame/start/route";
 

@@ -22,6 +22,7 @@ export function VaDayClient({
   state,
   weekPlan,
   notices,
+  fullTools,
   game,
   dismissNoticeAction,
 }: {
@@ -30,6 +31,8 @@ export function VaDayClient({
   /** Mon–Fri planner days (this week, or next week on a weekend). */
   weekPlan: PlanDayDTO[];
   notices: NoticeDTO[];
+  /** False for a New VA (VA_NEW): no week planner, AI draft or scheduled End of Day. */
+  fullTools: boolean;
   /** This month's rotating game, resolved from GAME_ROTATION; null while games are off. */
   game: ActiveGamePromo | null;
   dismissNoticeAction: (formData: FormData) => void | Promise<void>;
@@ -150,20 +153,23 @@ export function VaDayClient({
       ) : (
         <StartDayCard
           planned={!!state.todayPlan}
+          showTip={fullTools}
           onStart={() => setModal("start")}
         />
       )}
 
       {/* Secondary actions, always available */}
       <div className="flex flex-col items-center justify-center gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => setModal("plan")}
-          className="btn-ghost"
-        >
-          <span aria-hidden>🗓️</span>
-          Plan my week
-        </button>
+        {fullTools && (
+          <button
+            type="button"
+            onClick={() => setModal("plan")}
+            className="btn-ghost"
+          >
+            <span aria-hidden>🗓️</span>
+            Plan my week
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setModal("pto")}
@@ -230,13 +236,18 @@ export function VaDayClient({
         <StartDayModal
           open
           onClose={() => setModal(null)}
-          plannedTasks={state.todayPlan}
+          plannedTasks={fullTools ? state.todayPlan : null}
         />
       )}
       {modal === "end" && active && (
-        <EndDayModal open onClose={() => setModal(null)} entryId={active.id} />
+        <EndDayModal
+          open
+          onClose={() => setModal(null)}
+          entryId={active.id}
+          fullTools={fullTools}
+        />
       )}
-      {modal === "plan" && (
+      {modal === "plan" && fullTools && (
         <WeekPlanModal open onClose={() => setModal(null)} days={weekPlan} />
       )}
       {resolveEntry && (
@@ -244,6 +255,7 @@ export function VaDayClient({
           open={!!resolveEntry}
           onClose={() => setResolveEntry(null)}
           entry={resolveEntry}
+          aiDraft={fullTools}
         />
       )}
       {modal === "history" && (
@@ -292,9 +304,11 @@ function PtoDayCard({ entry }: { entry: EntryDTO }) {
 
 function StartDayCard({
   planned,
+  showTip,
   onStart,
 }: {
   planned: boolean;
+  showTip: boolean;
   onStart: () => void;
 }) {
   return (
@@ -313,11 +327,13 @@ function StartDayCard({
         <ListIcon />
         Start of Day
       </button>
-      <p className="mt-4 text-xs text-[var(--text-muted)]">
-        {planned
-          ? "Today’s tasks are ready from your weekly plan — just review and submit."
-          : "Tip: use “Plan my week” to write the whole week’s tasks once."}
-      </p>
+      {showTip && (
+        <p className="mt-4 text-xs text-[var(--text-muted)]">
+          {planned
+            ? "Today’s tasks are ready from your weekly plan — just review and submit."
+            : "Tip: use “Plan my week” to write the whole week’s tasks once."}
+        </p>
+      )}
     </section>
   );
 }

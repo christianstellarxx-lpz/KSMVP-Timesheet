@@ -29,28 +29,39 @@ const TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
  *  VA_ADMIN — sees the admin dashboard AND their own VA dashboard (tabbed).
  *  VA       — sees their own VA dashboard.
  *  INTERN   — sees their own VA dashboard (same access as VA).
+ *  VA_NEW   — a basic VA dashboard: Start/End of Day, PTO and feedback only —
+ *             no week planner, no AI End-of-Day draft, no games, and End of
+ *             Day reaches admins at once instead of being scheduled.
  *  SALES_PRODUCER — sees a unique Sales Desk (Technical Support / Admin Inquiries).
  */
-export type Role = "ADMIN" | "VA_ADMIN" | "VA" | "INTERN" | "SALES_PRODUCER";
+export type Role = "ADMIN" | "VA_ADMIN" | "VA" | "INTERN" | "VA_NEW" | "SALES_PRODUCER";
 
 export const ROLES: Role[] = [
   "ADMIN",
   "VA_ADMIN",
   "VA",
   "INTERN",
+  "VA_NEW",
   "SALES_PRODUCER",
 ];
 
 /** Roles that can view the org-wide admin dashboard. */
 export const ADMIN_ROLES: Role[] = ["ADMIN", "VA_ADMIN"];
 /** Roles that have a personal VA dashboard. */
-export const VA_ROLES: Role[] = ["VA_ADMIN", "VA", "INTERN"];
+export const VA_ROLES: Role[] = ["VA_ADMIN", "VA", "INTERN", "VA_NEW"];
 
 export function canViewAdmin(role: Role): boolean {
   return ADMIN_ROLES.includes(role);
 }
 export function canViewVa(role: Role): boolean {
   return VA_ROLES.includes(role);
+}
+/**
+ * The full VA toolset: week planner, AI End-of-Day draft, games, and the
+ * scheduled (5 PM) End of Day. Every VA role except VA_NEW.
+ */
+export function hasFullVaTools(role: Role): boolean {
+  return canViewVa(role) && role !== "VA_NEW";
 }
 /** The Sales Producer's unique dashboard. */
 export function canViewSales(role: Role): boolean {
@@ -84,6 +95,8 @@ export function roleLabel(role: Role): string {
       return "Virtual Assistant";
     case "INTERN":
       return "Intern";
+    case "VA_NEW":
+      return "New VA";
     case "SALES_PRODUCER":
       return "Sales Producer";
     case "VA":
@@ -218,7 +231,7 @@ export async function requireAdmin(): Promise<SessionUser> {
   return session;
 }
 
-/** Guard: require a personal VA dashboard (VA_ADMIN, VA, or INTERN). */
+/** Guard: require a personal VA dashboard (VA_ADMIN, VA, INTERN, or VA_NEW). */
 export async function requireVA(): Promise<SessionUser> {
   const session = await requireUser();
   if (!canViewVa(session.role)) redirect(homePathForRole(session.role));

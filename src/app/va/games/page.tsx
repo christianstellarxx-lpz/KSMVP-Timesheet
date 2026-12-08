@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireVA } from "@/lib/session";
+import { requireVA, hasFullVaTools } from "@/lib/session";
 import { GAMES_ENABLED } from "@/lib/features";
 import {
   getPastChampions,
@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 export default async function GamesPage() {
   const session = await requireVA();
   // Games are off for everyone — send old bookmarks back to My Day.
-  if (!GAMES_ENABLED) redirect("/va");
+  if (!GAMES_ENABLED || !hasFullVaTools(session.role)) redirect("/va");
   const [champion, trap, pastChampions] = await Promise.all([
     getReigningChampion(),
     getTrapPageState(session.userId),
