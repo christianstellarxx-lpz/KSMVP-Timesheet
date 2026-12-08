@@ -95,8 +95,10 @@ export function roleLabel(role: Role): string {
       return "Virtual Assistant";
     case "INTERN":
       return "Intern";
+    // Admins see a New VA as a plain VA; the narrower dashboard is a
+    // capability, not a separate title. (Role id stays VA_NEW internally.)
     case "VA_NEW":
-      return "New VA";
+      return "Virtual Assistant";
     case "SALES_PRODUCER":
       return "Sales Producer";
     case "VA":

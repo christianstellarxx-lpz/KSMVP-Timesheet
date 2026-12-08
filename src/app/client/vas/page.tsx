@@ -206,7 +206,7 @@ function RoleBadge({ role }: { role: Role }) {
     SALES_PRODUCER: "bg-brand-yellow-100 text-brand-yellow-800",
     VA: "bg-emerald-50 text-emerald-700",
     INTERN: "bg-[var(--surface-muted)] text-[var(--text-muted)]",
-    VA_NEW: "bg-[var(--surface-muted)] text-[var(--text-muted)]",
+    VA_NEW: "bg-emerald-50 text-emerald-700",
   };
   return <span className={`chip ${cls[role]}`}>{roleLabel(role)}</span>;
 }

@@ -37,6 +37,9 @@ const MEMBERS: Member[] = [
   // Intern — their own VA dashboard
   { role: "INTERN", name: "Rodney Monasque", email: "monasquerodney6@gmail.com", title: "Digital Marketing Virtual Assistant Intern" },
 
+  // New VA — basic VA dashboard (Start/End of Day, PTO, feedback); shown to admins as a VA
+  { role: "VA_NEW", name: "Lynette Laguidao", email: "lynette@kevinspann.com", title: "Sales Producer" },
+
   // Sales Producer — unique Sales Desk dashboard
   { role: "SALES_PRODUCER", name: "Stephanie Mays", email: "stephanie@kevinspann.com", title: "Sales Producer" },
 ];
